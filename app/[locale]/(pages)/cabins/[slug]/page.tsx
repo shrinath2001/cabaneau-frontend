@@ -429,9 +429,11 @@ export default async function CabinDetailPage({
       />
       <div className="max-w-[1400px] mx-auto px-0 md:px-6 py-0 md:py-2">
         {/* Cabin Long Name (falls back to Name) - the page's only H1, same text
-            on every screen size (Google mobile-first indexing). */}
+            on every screen size (Google mobile-first indexing). On mobile it
+            is display:none (client request, 12 Nov): the markup stays, the
+            short cabin name below the gallery is what shows. */}
         <h1
-          className="font-logga font-medium text-[22px] md:text-[28px] lg:text-[32px] uppercase tracking-wide px-4 py-3 md:px-0 md:py-0 md:mb-3"
+          className="hidden md:block font-logga font-medium text-[22px] md:text-[28px] lg:text-[32px] uppercase tracking-wide px-4 py-3 md:px-0 md:py-0 md:mb-3"
           style={{ color: "#212121" }}
         >
           {(cabin.longName || cabin.name)?.toUpperCase()}
