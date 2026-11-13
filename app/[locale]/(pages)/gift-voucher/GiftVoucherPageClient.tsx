@@ -7,14 +7,6 @@ import { formatCurrency } from '@/app/components/booking/hooks/useQuote';
 import { stripPastedFormatting } from '@/app/lib/richText';
 import CabinsSection from '@/app/components/CabinsSection';
 
-const OCCASIONS = ['Birthday', 'Anniversary', 'Just because', 'Other'] as const;
-const OCCASION_LABEL_KEY: Record<(typeof OCCASIONS)[number], string> = {
-  Birthday: 'occasion_birthday',
-  Anniversary: 'occasion_anniversary',
-  'Just because': 'occasion_just_because',
-  Other: 'occasion_other',
-};
-
 // Tomorrow, as a yyyy-mm-dd string for the date input's min attribute.
 function tomorrowIso(): string {
   const d = new Date();
@@ -43,7 +35,6 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
   const [purchaserEmail, setPurchaserEmail] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
-  const [occasion, setOccasion] = useState('');
   const [personalMessage, setPersonalMessage] = useState('');
 
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
@@ -88,7 +79,6 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
           recipientName,
           recipientEmail,
           personalMessage: personalMessage || undefined,
-          occasion: occasion || undefined,
           scheduledSendAt:
             scheduleEnabled && scheduledDate
               ? `${scheduledDate}T09:00:00.000Z`
@@ -203,7 +193,7 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
                     </div>
                   </div>
   
-                  {/* Recipient + occasion + message + schedule */}
+                  {/* Recipient + message + schedule */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className={labelClass}>
@@ -229,22 +219,6 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
                           className={inputClass}
                         />
                       </div>
-                    </div>
-  
-                    <div>
-                      <label className={labelClass}>{t('occasion_label')}</label>
-                      <select
-                        value={occasion}
-                        onChange={(e) => setOccasion(e.target.value)}
-                        className={inputClass}
-                      >
-                        <option value="" />
-                        {OCCASIONS.map((o) => (
-                          <option key={o} value={o}>
-                            {t(OCCASION_LABEL_KEY[o])}
-                          </option>
-                        ))}
-                      </select>
                     </div>
   
                     <div>
