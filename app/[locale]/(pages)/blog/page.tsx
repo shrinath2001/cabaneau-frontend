@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildAlternates, getPageSeo } from '@/app/lib/seo';
 import { getTranslations } from '@/app/lib/translations';
 import BlogPageClient from './BlogPageClient';
 
@@ -101,9 +102,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const translations = await getTranslations(locale);
   const title = translations['blog.hero_title'] || 'BLOG';
+  const seo = await getPageSeo('blog', locale);
 
   return {
-    title: `${title} - Cabaneau`,
+    title: seo.metaTitle || `${title} - Cabaneau`,
+    description: seo.metaDescription,
+    alternates: buildAlternates(locale, '/blog'),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildAlternates, getPageSeo } from '@/app/lib/seo';
 import { Activity } from "@/app/types/content";
 import ActivitiesPageClient from "./ActivitiesPageClient";
 
@@ -126,10 +127,12 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const { pageData } = await getActivitiesData(locale);
+  const [{ pageData }, seo] = await Promise.all([getActivitiesData(locale), getPageSeo('activities', locale)]);
 
   return {
-    title: pageData.heroText ? `${pageData.heroText} - Cabaneau` : 'Activities - Cabaneau',
+    title: seo.metaTitle || (pageData.heroText ? `${pageData.heroText} - Cabaneau` : 'Activities - Cabaneau'),
+    description: seo.metaDescription,
+    alternates: buildAlternates(locale, '/activities'),
   };
 }
 

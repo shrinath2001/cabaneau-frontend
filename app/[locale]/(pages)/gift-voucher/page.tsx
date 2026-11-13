@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildAlternates, getPageSeo } from '@/app/lib/seo';
 import { getTranslations } from '@/app/lib/translations';
 import { getHomepageCabins } from '@/app/lib/homepageCabins';
 import GiftVoucherPageClient from './GiftVoucherPageClient';
@@ -15,9 +16,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const translations = await getTranslations(locale);
   const title = translations['gift_voucher.page_title'] || 'Gift Voucher';
+  const seo = await getPageSeo('gift-voucher', locale);
 
   return {
-    title: `${title} - Cabaneau`,
+    title: seo.metaTitle || `${title} - Cabaneau`,
+    description: seo.metaDescription,
+    alternates: buildAlternates(locale, '/gift-voucher'),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildAlternates, getPageSeo } from '@/app/lib/seo';
 import { EatDrinkItem } from '@/app/types/content';
 import EatDrinkPageClient from './EatDrinkPageClient';
 
@@ -119,10 +120,12 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const { pageData } = await getEatDrinkData(locale);
+  const [{ pageData }, seo] = await Promise.all([getEatDrinkData(locale), getPageSeo('eat-drink', locale)]);
 
   return {
-    title: pageData.heroText ? `${pageData.heroText} - Cabaneau` : 'Eat & Drink - Cabaneau',
+    title: seo.metaTitle || (pageData.heroText ? `${pageData.heroText} - Cabaneau` : 'Eat & Drink - Cabaneau'),
+    description: seo.metaDescription,
+    alternates: buildAlternates(locale, '/eat-drink'),
   };
 }
 

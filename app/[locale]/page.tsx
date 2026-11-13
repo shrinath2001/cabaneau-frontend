@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildAlternates } from '@/app/lib/seo';
 import Footer from "../components/Footer";
 import { getFooterSections } from "../lib/footer";
 import CabinsSection from "../components/CabinsSection";
@@ -264,6 +265,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: buildAlternates(locale),
     openGraph: {
       title,
       description,

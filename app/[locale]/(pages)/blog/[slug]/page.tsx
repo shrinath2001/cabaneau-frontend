@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildAlternates } from '@/app/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import BlogSidebarCabin from '@/app/components/BlogSidebarCabin';
@@ -87,6 +88,7 @@ export async function generateMetadata({
   return {
     title: post.metaTitle || `${post.title} - Cabaneau Blog`,
     description: post.metaDescription || post.excerpt || undefined,
+    alternates: buildAlternates(locale, `/blog/${slug}`),
     openGraph: {
       title: post.metaTitle || post.title,
       description: post.metaDescription || post.excerpt || undefined,

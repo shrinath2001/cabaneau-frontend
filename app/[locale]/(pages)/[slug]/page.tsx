@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { buildAlternates } from '@/app/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from '@/app/lib/translations';
@@ -61,6 +62,7 @@ export async function generateMetadata({
   return {
     title: page.metaTitle || `${page.title} - Cabaneau`,
     description: page.metaDescription || undefined,
+    alternates: buildAlternates(locale, `/${slug}`),
   };
 }
 

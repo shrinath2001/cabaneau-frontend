@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildAlternates } from "@/app/lib/seo";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/app/lib/translations";
 import BookingSection from "@/app/components/booking/BookingSection";
@@ -351,6 +352,7 @@ export async function generateMetadata({
   return {
     title,
     description: description || undefined,
+    alternates: buildAlternates(locale, `/cabins/${slug}`),
     openGraph: {
       title,
       description: description || undefined,

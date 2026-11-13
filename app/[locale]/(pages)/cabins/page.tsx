@@ -1,11 +1,22 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import CabinsPageContent from "@/app/components/CabinsPageContent";
+import { getTranslations } from '@/app/lib/translations';
+import { buildAlternates } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Our Cabins - Cabaneau',
-  description: 'Browse our collection of luxury cabins with private wellness facilities. Find your perfect retreat.',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const translations = await getTranslations(locale);
+  const title = translations['cabin.page.title'] || 'Our Cabins';
+
+  return {
+    title: `${title} - Cabaneau`,
+    alternates: buildAlternates(locale, '/cabins'),
+  };
+}
 
 interface AmenityInfo {
   id: string;
@@ -61,15 +72,10 @@ const transformImageUrl = (url: string | null | undefined, mediaBaseUrl: string)
   return url;
 };
 
-async function getCabins() {
+async function getCabins(language: string) {
   const apiKey = process.env.API_KEY;
   const apiBaseUrl = process.env.API_BASE_URL || 'http://localhost:3000/api/v1';
   const mediaBaseUrl = apiBaseUrl.replace('/api/v1', '');
-
-  // Get language from headers
-  const headersList = await headers();
-  const acceptLanguage = headersList.get('accept-language') || 'en';
-  const language = acceptLanguage.split(',')[0].split('-')[0];
 
   try {
     const response = await fetch(`${apiBaseUrl}/cabins/homepage`, {
@@ -106,8 +112,15 @@ async function getCabins() {
   }
 }
 
-export default async function CabinsPage() {
-  const cabinsData = await getCabins();
+// The language comes from the URL (/fr/cabins), not the Accept-Language header: crawlers send
+// no header, so header-based detection served English cabin data on every locale URL.
+export default async function CabinsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const cabinsData = await getCabins(locale);
 
   const cabins = cabinsData.map((cabin: CabinFromAPI, index: number) => {
     // Build image array with featured image first
