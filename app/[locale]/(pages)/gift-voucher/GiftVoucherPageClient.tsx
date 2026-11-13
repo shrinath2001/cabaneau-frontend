@@ -16,6 +16,15 @@ function tomorrowIso(): string {
 
 // One heading style for every H2 on this page (subtitle, CMS text, form
 // heading) - the same as the section headings on the cabin page.
+// Language of the voucher PDF and emails. Shown in its own language so it is recognisable
+// whatever the page language is; the API accepts exactly these codes.
+const VOUCHER_LANGUAGES = [
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'nl', label: 'Nederlands' },
+] as const;
+
 const H2_CLASS = 'font-logga font-semibold text-[18px] md:text-[20px] uppercase tracking-wide text-gray-800';
 
 interface GiftVoucherPageClientProps {
@@ -26,7 +35,7 @@ interface GiftVoucherPageClientProps {
 }
 
 export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPageClientProps) {
-  const { t } = useTranslations('gift_voucher');
+  const { t, locale } = useTranslations('gift_voucher');
 
   const [amounts, setAmounts] = useState<number[]>([]);
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
@@ -36,6 +45,10 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
   const [recipientName, setRecipientName] = useState('');
   const [recipientEmail, setRecipientEmail] = useState('');
   const [personalMessage, setPersonalMessage] = useState('');
+  // Preselected with the language of the page the buyer is on.
+  const [voucherLanguage, setVoucherLanguage] = useState<string>(
+    VOUCHER_LANGUAGES.some((l) => l.code === locale) ? locale : 'en',
+  );
 
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
@@ -79,6 +92,7 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
           recipientName,
           recipientEmail,
           personalMessage: personalMessage || undefined,
+          language: voucherLanguage,
           scheduledSendAt:
             scheduleEnabled && scheduledDate
               ? `${scheduledDate}T09:00:00.000Z`
@@ -234,6 +248,28 @@ export default function GiftVoucherPageClient({ content, cabins }: GiftVoucherPa
                       />
                     </div>
   
+                    <div>
+                      <label className={labelClass} htmlFor="gift-voucher-language">
+                        {t('language_label')}
+                      </label>
+                      <select
+                        id="gift-voucher-language"
+                        value={voucherLanguage}
+                        onChange={(e) => setVoucherLanguage(e.target.value)}
+                        className={inputClass}
+                        aria-describedby="gift-voucher-language-hint"
+                      >
+                        {VOUCHER_LANGUAGES.map((l) => (
+                          <option key={l.code} value={l.code}>
+                            {l.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p id="gift-voucher-language-hint" className="mt-1 font-jost font-light text-xs text-gray-600">
+                        {t('language_hint')}
+                      </p>
+                    </div>
+
                     <div>
                       <label className="flex items-center gap-2 font-jost font-light text-sm text-gray-800 cursor-pointer">
                         <input
