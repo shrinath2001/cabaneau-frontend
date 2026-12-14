@@ -5,18 +5,26 @@ import { getSiteUrl } from './structured-data';
 /**
  * Canonical + hreflang alternates for a page.
  *
- * Every page exists in all locales under the same path (slugs are not translated),
+ * Most pages exist in all locales under the same path (slugs are not translated),
  * so the language alternates only swap the locale prefix. x-default points to the
  * default locale. Pass the path WITHOUT the locale, e.g. '/cabins/bogota' ('' for home).
+ *
+ * CMS pages can have a different slug per language (e.g. /fr/cabane-eifel,
+ * /de/baumhaeuser-eifel): pass `pathByLocale` to point each alternate at its own path.
  */
-export function buildAlternates(locale: string, path = ''): NonNullable<Metadata['alternates']> {
+export function buildAlternates(
+  locale: string,
+  path = '',
+  pathByLocale?: Partial<Record<string, string>>,
+): NonNullable<Metadata['alternates']> {
   const siteUrl = getSiteUrl();
+  const pathFor = (l: string) => pathByLocale?.[l] ?? path;
   const languages: Record<string, string> = {};
   for (const l of locales) {
-    languages[l] = `${siteUrl}/${l}${path}`;
+    languages[l] = `${siteUrl}/${l}${pathFor(l)}`;
   }
-  languages['x-default'] = `${siteUrl}/${defaultLocale}${path}`;
-  return { canonical: `${siteUrl}/${locale}${path}`, languages };
+  languages['x-default'] = `${siteUrl}/${defaultLocale}${pathFor(defaultLocale)}`;
+  return { canonical: `${siteUrl}/${locale}${pathFor(locale)}`, languages };
 }
 
 /**

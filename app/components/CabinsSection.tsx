@@ -88,7 +88,7 @@ function getCabinImageUrls(cabin: RawCabin): string[] {
  * this renders real cabin markup on the very first paint - no fetch, no
  * loading state, nothing for a crawler to catch mid-spinner.
  */
-const CabinsSection = ({ cabins: rawCabins }: { cabins: RawCabin[] }) => {
+const CabinsSection = ({ cabins: rawCabins, title }: { cabins: RawCabin[]; title?: string }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   // Whether the row of cards is wider than its container. `justify-center`
   // must only apply while everything fits - centering an overflowing flex
@@ -195,7 +195,7 @@ const CabinsSection = ({ cabins: rawCabins }: { cabins: RawCabin[] }) => {
             {/* Header with Title */}
             <div className="flex justify-center items-center md:mb-[23px] px-4 md:px-0">
               <h2 className="font-logga text-[28px] md:text-[42px] font-semibold md:font-normal text-center">
-                {t('cabins_section.title')}
+                {title || t('cabins_section.title')}
               </h2>
             </div>
 

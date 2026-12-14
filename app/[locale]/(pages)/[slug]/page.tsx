@@ -3,6 +3,8 @@ import { buildAlternates } from '@/app/lib/seo';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from '@/app/lib/translations';
+import PageBlocks from '@/app/components/blocks/PageBlocks';
+import type { PageBlock } from '@/app/components/blocks/types';
 
 interface Page {
   id: string;
@@ -13,6 +15,10 @@ interface Page {
   metaDescription?: string;
   heroImage?: string;
   updatedAt?: string;
+  /** Page-builder blocks; when present they replace `content`. */
+  blocks?: PageBlock[];
+  /** Slug per language, used for canonical + hreflang. */
+  slugs?: Record<string, string>;
 }
 
 async function getPage(slug: string, locale: string): Promise<Page | null> {
@@ -62,7 +68,11 @@ export async function generateMetadata({
   return {
     title: page.metaTitle || `${page.title} - Cabaneau`,
     description: page.metaDescription || undefined,
-    alternates: buildAlternates(locale, `/${slug}`),
+    alternates: buildAlternates(
+      locale,
+      `/${page.slugs?.[locale] ?? slug}`,
+      page.slugs && Object.fromEntries(Object.entries(page.slugs).map(([l, s]) => [l, `/${s}`])),
+    ),
   };
 }
 
@@ -77,6 +87,15 @@ export default async function StaticPage({
 
   if (!page) {
     notFound();
+  }
+
+  // Page-builder pages render their blocks full-width (hero, cards, FAQ, map...)
+  if (page.blocks && page.blocks.length > 0) {
+    return (
+      <main>
+        <PageBlocks blocks={page.blocks} locale={locale} />
+      </main>
+    );
   }
 
   return (

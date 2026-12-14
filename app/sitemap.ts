@@ -14,7 +14,9 @@ function apiBase() {
   return process.env.API_BASE_URL || 'http://localhost:3000/api/v1';
 }
 
-async function fetchSlugs(url: string, pick: (json: any) => any[]): Promise<{ slug: string; updatedAt?: string }[]> {
+type SlugEntry = { slug: string; updatedAt?: string; slugs?: Record<string, string> };
+
+async function fetchSlugs(url: string, pick: (json: any) => any[]): Promise<SlugEntry[]> {
   try {
     const res = await fetch(url, { headers: apiHeaders(), next: { revalidate: 3600 } });
     if (!res.ok) return [];
@@ -48,23 +50,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ]);
 
-  const entries: { path: string; lastModified?: string }[] = [
+  const entries: { path: string; lastModified?: string; pathByLocale?: Record<string, string> }[] = [
     ...STATIC_PATHS.map((path) => ({ path })),
     ...cabins.map((c) => ({ path: `/cabins/${c.slug}`, lastModified: c.updatedAt })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastModified: p.updatedAt })),
-    ...pages.map((p) => ({ path: `/${p.slug}`, lastModified: p.updatedAt })),
+    ...pages.map((p) => ({
+      path: `/${p.slug}`,
+      lastModified: p.updatedAt,
+      // CMS pages may have a different slug per language
+      pathByLocale: p.slugs && Object.fromEntries(Object.entries(p.slugs).map(([l, s]) => [l, `/${s}`])),
+    })),
   ];
 
-  return entries.flatMap(({ path, lastModified }) =>
-    locales.map((locale) => ({
-      url: `${siteUrl}/${locale}${path}`,
+  return entries.flatMap(({ path, lastModified, pathByLocale }) => {
+    const pathFor = (l: string) => pathByLocale?.[l] ?? path;
+    return locales.map((locale) => ({
+      url: `${siteUrl}/${locale}${pathFor(locale)}`,
       lastModified: lastModified ? new Date(lastModified) : undefined,
       alternates: {
         languages: {
-          ...Object.fromEntries(locales.map((l) => [l, `${siteUrl}/${l}${path}`])),
-          'x-default': `${siteUrl}/${defaultLocale}${path}`,
+          ...Object.fromEntries(locales.map((l) => [l, `${siteUrl}/${l}${pathFor(l)}`])),
+          'x-default': `${siteUrl}/${defaultLocale}${pathFor(defaultLocale)}`,
         },
       },
-    })),
-  );
+    }));
+  });
 }
